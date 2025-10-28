@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>لوحة المعلم</h3>
+  <a class="btn btn-success" href="{{ url_for('upload_lesson') }}">رفع درس جديد</a>
+</div>
+{% for l in lessons %}
+  <div class="card mb-2">
+    <div class="card-body d-flex justify-content-between align-items-center">
+      <div>
+        <h5>{{ l.title }}</h5>
+        <p class="small text-muted">{{ l.category or 'عام' }} • {{ l.timestamp.strftime('%Y-%m-%d') }}</p>
+      </div>
+      <div>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('view_lesson', lesson_id=l.id) }}">عرض</a>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('edit_lesson', lesson_id=l.id) }}">تعديل</a>
+        <form method="POST" action="{{ url_for('delete_lesson', lesson_id=l.id) }}" style="display:inline" onsubmit="return confirm('هل تريد حذف هذا الدرس؟');">
+          <button class="btn btn-danger btn-sm">حذف</button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <p>لم تقم برفع دروس بعد.</p>
+{% endfor %}
+{% endblock %}

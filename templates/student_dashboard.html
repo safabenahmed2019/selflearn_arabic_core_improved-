@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>قائمة الدروس</h3>
+<div class="row">
+  {% for lesson in lessons.items %}
+    <div class="col-md-6">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5>{{ lesson.title }}</h5>
+          <p class="small text-muted">{{ lesson.category or 'عام' }} • {{ lesson.timestamp.strftime('%Y-%m-%d') }}</p>
+          <p class="text-truncate">{{ lesson.description or '' }}</p>
+          <a href="{{ url_for('view_lesson', lesson_id=lesson.id) }}" class="btn btn-primary btn-sm">فتح</a>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+<nav aria-label="Page navigation">
+  <ul class="pagination">
+    {% if lessons.has_prev %}
+      <li class="page-item"><a class="page-link" href="{{ url_for('student_dashboard', page=lessons.prev_num) }}">السابق</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">السابق</span></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">صفحة {{ lessons.page }} من {{ lessons.pages }}</span></li>
+    {% if lessons.has_next %}
+      <li class="page-item"><a class="page-link" href="{{ url_for('student_dashboard', page=lessons.next_num) }}">التالي</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">التالي</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}الرئيسية - اعتمد على نفسك{% endblock %}
+{% block content %}
+<div class="hero p-4 rounded mb-4" style="background: linear-gradient(90deg, rgba(13,110,253,0.12), rgba(29,78,216,0.06));">
+  <div class="d-flex justify-content-between align-items-center">
+    <div>
+      <h2>منصة اعتمد على نفسك</h2>
+      <p class="mb-0">تعلم العربية بخطوات منظمة — دروس PDF وفيديو مرتبة حسب الموضوع والمستوى.</p>
+    </div>
+    <div>
+      {% if current_user.is_authenticated and current_user.role=='teacher' %}
+        <a class="btn btn-success" href="{{ url_for('upload_lesson') }}">رفع درس جديد</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    {% for lesson in lessons.items %}
+      <div class="card mb-3">
+        <div class="row g-0">
+          <div class="col-md-3 d-flex align-items-center">
+            {% if lesson.thumbnail %}
+              <img src="{{ url_for('uploaded_file', filename=lesson.thumbnail) }}" class="img-fluid rounded-start" alt="thumb">
+            {% else %}
+              <div class="placeholder-thumbnail d-flex align-items-center justify-content-center">
+                {% if lesson.filetype=='video' %}
+                  <i class="bi bi-camera-reels" style="font-size:28px"></i>
+                {% else %}
+                  <i class="bi bi-file-earmark-pdf" style="font-size:28px"></i>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+          <div class="col-md-9">
+            <div class="card-body">
+              <h5 class="card-title">{{ lesson.title }}</h5>
+              <p class="card-text text-truncate">{{ lesson.description or '' }}</p>
+              <p class="card-text small text-muted">{{ lesson.category or 'عام' }} • {{ lesson.timestamp.strftime('%Y-%m-%d') }}</p>
+              <a href="{{ url_for('view_lesson', lesson_id=lesson.id) }}" class="btn btn-primary btn-sm">فتح</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <p>لا توجد دروس مطابقة.</p>
+    {% endfor %}
+
+    <nav aria-label="Page navigation">
+      <ul class="pagination">
+        {% if lessons.has_prev %}
+          <li class="page-item"><a class="page-link" href="{{ url_for('index', page=lessons.prev_num, q=q) }}">السابق</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">السابق</span></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">صفحة {{ lessons.page }} من {{ lessons.pages }}</span></li>
+        {% if lessons.has_next %}
+          <li class="page-item"><a class="page-link" href="{{ url_for('index', page=lessons.next_num, q=q) }}">التالي</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">التالي</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 mb-3">
+      <h5>ابدأ الآن</h5>
+      <p>سجل كمعلم لرفع الدروس أو كطالِب لفتحها.</p>
+      <a class="btn btn-outline-primary d-block mb-2" href="{{ url_for('register') }}">تسجيل</a>
+      <a class="btn btn-primary d-block" href="{{ url_for('login') }}">دخول</a>
+    </div>
+    <div class="card p-3">
+      <h6>التصنيفات الأخيرة</h6>
+      <ul class="list-unstyled mb-0">
+        {% for c in ['نحو', 'قواعد', 'قراءة', 'مفردات'] %}
+          <li><a href="{{ url_for('index', q=c) }}">{{ c }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3>الملف الشخصي</h3>
+<p><strong>اسم المستخدم:</strong> {{ current_user.username }}</p>
+<p><strong>البريد الإلكتروني:</strong> {{ current_user.email }}</p>
+<p><strong>دور:</strong> {{ current_user.role }}</p>
+<p><strong>مشاهداتك:</strong> {{ views }}</p>
+<p><strong>مكتمل:</strong> {{ completed }}</p>
+{% endblock %}
